@@ -519,7 +519,7 @@ const AUTHORS_URL  = 'authors.json';
 const NEWS_URL     = 'news.json';     
 const POLL_MS      = 5000;            
 const EXT          = /\.(mp3|wav|ogg|m4a|aac|flac|opus|weba)$/i;
-const GITHUB_REPO  = 'komary8127/durov'; // Твой репозиторий!
+const GITHUB_REPO  = 'komary8127/durov'; 
 
 const $ = id => document.getElementById(id);
 const audio = $('audio');
@@ -559,8 +559,7 @@ function gradient(id) {
   const h = hue(id);
   return `linear-gradient(135deg,hsl(${h} 80% 58%),hsl(${(h+55)%360} 85% 42%))`;
 }
-const GITHUB_REPO = 'komary8127/durov';
-  
+
 const API_MS = 60000;
 let apiCache = { t: 0, files: [] };
 
