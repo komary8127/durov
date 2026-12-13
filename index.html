@@ -355,8 +355,13 @@ body.compact .author{margin-top:0}
 @media(max-width:560px){.logo{font-size:13.5px;letter-spacing:1.4px;gap:6px}.logo .note{width:18px;height:18px}.top{gap:10px;padding:0 12px}.search{min-width:0}.gear{display:none}}
 
 /* Стили для красной иконки 18+ */
-.ag-wrap{display:inline-flex;align-items:center;gap:6px;cursor:help;position:relative}
+.ag-wrap{display:inline-flex;align-items:center;gap:6px;cursor:pointer;position:relative}
+.ag-wrap::after{display:none}
 .ag-icon{display:inline-flex;align-items:center;justify-content:center;background-color:#ff3b30;color:#fff;font-size:9px;font-weight:800;border-radius:50%;width:16px;height:16px;border:1.5px solid #ff3b30;box-shadow:0 0 0 1px #fff;transform:translateY(-1px);font-family:sans-serif;flex:none}
+
+/* Модальное окно иноагента */
+#agModal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:all .3s}
+#agModalInner{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:25px;max-width:450px;margin:15px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(20px);transition:all .3s}
 </style>
 </head>
 <body>
@@ -511,6 +516,15 @@ body.compact .author{margin-top:0}
 </div>
 <div class="toasts" id="toasts"></div>
 
+<!-- Модальное окно иноагента -->
+<div id="agModal">
+  <div id="agModalInner">
+    <div style="display:inline-flex;align-items:center;justify-content:center;background:#ff3b30;color:#fff;font-size:14px;font-weight:800;border-radius:50%;width:26px;height:26px;border:1.5px solid #ff3b30;box-shadow:0 0 0 2px #fff;margin-bottom:15px">18+</div>
+    <div style="font-size:15px;line-height:1.6;color:var(--text)" id="agModalText"></div>
+    <button id="agModalClose" style="margin-top:20px;background:rgba(255,255,255,.1);padding:8px 20px;border-radius:10px;color:var(--text);font-weight:600;transition:background .3s">Закрыть</button>
+  </div>
+</div>
+
 <audio id="audio" preload="metadata"></audio>
 
 <script>
@@ -535,16 +549,43 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = s => { if (!isFinite(s)) return '0:00'; s = Math.floor(s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 
-/* ======= ЛОГИКА ИКОНКИ ИНОАГЕНТА ======= */
+/* ======= ИКОНКА ИНОАГЕНТА ======= */
 const CHECK_AUTHORS = ['MORGENSHTERN', 'FACE'];
 function fmtAuthor(name) {
   if (!name) return '';
   if (CHECK_AUTHORS.some(a => name.toUpperCase().includes(a))) {
-    const tip = "18+\nНАСТОЯЩИЙ МАТЕРИАЛ (ИНФОРМАЦИЯ) ПРОИЗВЕДЕН, РАСПРОСТРАНЕН И (ИЛИ) НАПРАВЛЕН ИНОСТРАННЫМ АГЕНТОМ " + name.toUpperCase() + " ЛИБО КАСАЕТСЯ ДЕЯТЕЛЬНОСТИ ИНОСТРАННОГО АГЕНТА " + name.toUpperCase() + ".";
-    return `<span class="ag-wrap" title="${esc(tip)}"><span class="ag-icon">18+</span>${esc(name)}</span>`;
+    const tip = "НАСТОЯЩИЙ МАТЕРИАЛ (ИНФОРМАЦИЯ) ПРОИЗВЕДЕН, РАСПРОСТРАНЕН И (ИЛИ) НАПРАВЛЕН ИНОСТРАННЫМ АГЕНТОМ " + name.toUpperCase() + " ЛИБО КАСАЕТСЯ ДЕЯТЕЛЬНОСТИ ИНОСТРАННОГО АГЕНТА " + name.toUpperCase() + ".";
+    return `<span class="ag-wrap" data-tip="${esc(tip)}"><span class="ag-icon">18+</span>${esc(name)}</span>`;
   }
   return esc(name);
 }
+
+/* Модалка */
+const agModal = document.getElementById('agModal');
+const agModalInner = document.getElementById('agModalInner');
+const agModalText = document.getElementById('agModalText');
+const agModalClose = document.getElementById('agModalClose');
+
+document.body.addEventListener('click', e => {
+  const wrap = e.target.closest('.ag-wrap');
+  if (wrap) {
+    e.preventDefault(); 
+    e.stopPropagation();
+    agModalText.textContent = wrap.dataset.tip;
+    agModal.style.opacity = '1';
+    agModal.style.visibility = 'visible';
+    agModalInner.style.transform = 'translateY(0)';
+  }
+});
+
+const closeAg = () => {
+  agModal.style.opacity = '0';
+  agModal.style.visibility = 'hidden';
+  agModalInner.style.transform = 'translateY(20px)';
+};
+
+agModalClose.onclick = closeAg;
+agModal.onclick = (e) => { if (e.target === agModal) closeAg(); };
 
 function parseDate(text) {
   let m = text.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
@@ -859,7 +900,7 @@ $('list').addEventListener('keydown', e => {
 $('q').addEventListener('input', e => { state.query = e.target.value; renderList(); });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeUpload(); closeAllM(); closeNp(); }
+  if (e.key === 'Escape') { closeUpload(); closeAllM(); closeNp(); closeAg(); }
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.code;
   if (k === 'Space') { e.preventDefault(); toggle(); }
