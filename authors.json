@@ -1,10 +1,32 @@
 [
   {
     "id": 1,
-    "author": "mike klubnika",
-    "title": "Before Every Load",
-    "genre": "",
-    "cover": "",
-    "lyrics": ""
+    "author": "Mike Klubnika",
+    "title": "Before Every Load"
+  },
+  {
+    "id": 2,
+    "author": "MORGENSHTERN",
+    "title": "ПОСЛЕДНЯЯ ЛЮБОВЬ"
+  },
+  {
+    "id": 3,
+    "author": "MORGENSHTERN",
+    "title": "ICE"
+  },
+  {
+    "id": 4,
+    "author": "MORGENSHTERN",
+    "title": "SHOW"
+  },
+  {
+    "id": 5,
+    "author": "MORGENSHTERN",
+    "title": "РАТАТАТАТА"
+  },
+  {
+    "id": 6,
+    "author": "MORGENSHTERN",
+    "title": "четыре украинки"
   }
 ]
