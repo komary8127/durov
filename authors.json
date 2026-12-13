@@ -1,32 +1,13 @@
 [
-  {
-    "id": 1,
-    "author": "Mike Klubnika",
-    "title": "Before Every Load"
-  },
-  {
-    "id": 2,
-    "author": "MORGENSHTERN",
-    "title": "ПОСЛЕДНЯЯ ЛЮБОВЬ"
-  },
-  {
-    "id": 3,
-    "author": "MORGENSHTERN",
-    "title": "ICE"
-  },
-  {
-    "id": 4,
-    "author": "MORGENSHTERN",
-    "title": "SHOW"
-  },
-  {
-    "id": 5,
-    "author": "MORGENSHTERN",
-    "title": "РАТАТАТАТА"
-  },
-  {
-    "id": 6,
-    "author": "MORGENSHTERN",
-    "title": "четыре украинки"
-  }
+  { "id": 1, "author": "Mike Klubnika", "title": "Before Every Load" },
+  { "id": 2, "author": "MORGENSHTERN", "title": "ПОСЛЕДНЯЯ ЛЮБОВЬ" },
+  { "id": 3, "author": "MORGENSHTERN", "title": "ICE" },
+  { "id": 4, "author": "MORGENSHTERN", "title": "SHOW" },
+  { "id": 5, "author": "MORGENSHTERN", "title": "РАТАТАТАТА" },
+  { "id": 6, "author": "MORGENSHTERN", "title": "четыре украинки" },
+  { "id": 7, "author": "FACE", "title": "Я РОНЯЮ ЗАПАД" },
+  { "id": 8, "author": "FACE", "title": "Рейман" },
+  { "id": 9, "author": "FACE", "title": "ЮМОРИСТ" },
+  { "id": 10, "author": "FACE", "title": "Forever Young" },
+  { "id": 11, "author": "FACE", "title": "Спасательный круг" }
 ]
