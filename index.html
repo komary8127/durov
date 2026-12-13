@@ -353,6 +353,10 @@ body.compact .cover{width:34px;height:34px}
 body.compact .author{margin-top:0}
 @media(max-width:700px){.tod{margin:8px}.kbs{grid-template-columns:1fr}.eqr{grid-template-columns:54px 1fr 54px}}
 @media(max-width:560px){.logo{font-size:13.5px;letter-spacing:1.4px;gap:6px}.logo .note{width:18px;height:18px}.top{gap:10px;padding:0 12px}.search{min-width:0}.gear{display:none}}
+
+/* Стили для красной иконки 18+ */
+.ag-wrap{display:inline-flex;align-items:center;gap:6px;cursor:help;position:relative}
+.ag-icon{display:inline-flex;align-items:center;justify-content:center;background-color:#ff3b30;color:#fff;font-size:9px;font-weight:800;border-radius:50%;width:16px;height:16px;border:1.5px solid #ff3b30;box-shadow:0 0 0 1px #fff;transform:translateY(-1px);font-family:sans-serif;flex:none}
 </style>
 </head>
 <body>
@@ -510,25 +514,12 @@ body.compact .author{margin-top:0}
 <audio id="audio" preload="metadata"></audio>
 
 <script>
-/* ============ НАСТРОЙКИ ============ */
-const MUSIC_DIR    = 'music/';        // папка с аудио
-const AUTHORS_URL  = 'authors.json';  // метаданные треков
-const NEWS_URL     = 'news.json';     // новости
-const POLL_MS      = 5000;            // период опроса
+const MUSIC_DIR    = 'music/';        
+const AUTHORS_URL  = 'authors.json';  
+const NEWS_URL     = 'news.json';     
+const POLL_MS      = 5000;            
 const EXT          = /\.(mp3|wav|ogg|m4a|aac|flac|opus|weba)$/i;
-
-/* ===== ШАБЛОНЫ АВТОРОВ С ОТРИЦАТЕЛЬНЫМИ id =====
-   Эти записи НЕ привязаны ни к одному файлу (у файлов id = 1, 2, 3…),
-   поэтому ничего не перезаписывают. Держи их как заготовки.
-   Чтобы «оживить» — поменяй id на реальный положительный номер. */
-const AUTHOR_TEMPLATES = [
-  { "id": -1, "author": "", "title": "", "genre": "", "cover": "", "lyrics": "" },
-  { "id": -2, "author": "", "title": "", "genre": "", "cover": "", "lyrics": "" },
-  { "id": -3, "author": "", "title": "", "genre": "", "cover": "", "lyrics": "" },
-  { "id": -4, "author": "", "title": "", "genre": "", "cover": "", "lyrics": "" },
-  { "id": -5, "author": "", "title": "", "genre": "", "cover": "", "lyrics": "" }
-];
-/* ================================================ */
+const GITHUB_REPO  = 'komary8127/durov'; // Твой репозиторий!
 
 const $ = id => document.getElementById(id);
 const audio = $('audio');
@@ -544,6 +535,17 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = s => { if (!isFinite(s)) return '0:00'; s = Math.floor(s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 
+/* ======= ЛОГИКА ИКОНКИ ИНОАГЕНТА ======= */
+const CHECK_AUTHORS = ['MORGENSHTERN', 'FACE'];
+function fmtAuthor(name) {
+  if (!name) return '';
+  if (CHECK_AUTHORS.some(a => name.toUpperCase().includes(a))) {
+    const tip = "18+\nНАСТОЯЩИЙ МАТЕРИАЛ (ИНФОРМАЦИЯ) ПРОИЗВЕДЕН, РАСПРОСТРАНЕН И (ИЛИ) НАПРАВЛЕН ИНОСТРАННЫМ АГЕНТОМ " + name.toUpperCase() + " ЛИБО КАСАЕТСЯ ДЕЯТЕЛЬНОСТИ ИНОСТРАННОГО АГЕНТА " + name.toUpperCase() + ".";
+    return `<span class="ag-wrap" title="${esc(tip)}"><span class="ag-icon">18+</span>${esc(name)}</span>`;
+  }
+  return esc(name);
+}
+
 function parseDate(text) {
   let m = text.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
   if (m) return new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]).getTime();
@@ -558,8 +560,6 @@ function gradient(id) {
   return `linear-gradient(135deg,hsl(${h} 80% 58%),hsl(${(h+55)%360} 85% 42%))`;
 }
 
-/* GitHub Pages не отдаёт листинг папок, поэтому список берём через GitHub API */
-const GITHUB_REPO = 'komary8127/durov';
 const API_MS = 60000;
 let apiCache = { t: 0, files: [] };
 
@@ -617,10 +617,8 @@ async function fetchJSON(url) {
   return r.json();
 }
 
-/* объединяем authors.json + шаблоны с отрицательными id */
 function mergeAuthors(arr) {
   const map = new Map();
-  for (const x of AUTHOR_TEMPLATES) map.set(Number(x.id), x);
   for (const x of arr) map.set(Number(x.id), x);
   return map;
 }
@@ -659,7 +657,7 @@ function renderList() {
     const isNew = !firstLoad && !knownIds.has(t.id);
     return `<div class="track${t.id === curId ? ' cur' : ''}${t.id === curId && !audio.paused ? ' playing' : ''}${isNew ? ' new' : ''}${enterAnim ? ' enter' : ''}" data-id="${t.id}" tabindex="0" style="--h:${hue(t.id)};--i:${Math.min(idx, 14)}">
       <div class="cover" style="background:${esc(coverBg(t))}">${PLAY_SVG}<span class="bars"><b></b><b></b><b></b></span></div>
-      <div class="info"><div class="title">${esc(t.title)}${state.seen.has(t.file) ? '' : '<span class="newb">NEW</span>'}</div><div class="author" data-author="${esc(t.author)}">${esc(t.author)}</div></div>
+      <div class="info"><div class="title">${esc(t.title)}${state.seen.has(t.file) ? '' : '<span class="newb">NEW</span>'}</div><div class="author" data-author="${esc(t.author)}">${fmtAuthor(t.author)}</div></div>
       <button class="qbtn${state.queue.includes(t.file) ? ' on' : ''}" data-id="${t.id}" aria-label="В очередь" title="В очередь"><svg viewBox="0 0 24 24"><path d="M14 10H3v2h11zm0-4H3v2h11zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2zM3 16h7v-2H3z"/></svg></button>
       <button class="heart${state.fav.has(t.file) ? ' on' : ''}" data-id="${t.id}" aria-label="В избранное"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
       <div class="tid" title="Прослушиваний: ${state.plays[t.file] || 0}">${state.tab === 'top' ? '▶' + (state.plays[t.file] || 0) : '#' + t.id}</div>
@@ -795,7 +793,7 @@ function step(dir) {
 function updateNow() {
   const t = state.tracks[state.cur];
   $('pTitle').textContent = t ? t.title : 'Ничего не играет';
-  $('pAuthor').textContent = t ? t.author : '—';
+  $('pAuthor').innerHTML = t ? fmtAuthor(t.author) : '—';
   $('pCover').style.background = t ? coverBg(t) : '#3a3a3b';
   if (t) document.title = t.author + ' — ' + t.title;
   applyAccent();
@@ -918,7 +916,7 @@ function renderChips() {
   state.tracks.forEach(t => counts.set(t.author, (counts.get(t.author) || 0) + 1));
   const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 12);
   $('chips').innerHTML = top.length < 2 ? '' :
-    top.map(([a, c]) => `<button class="chip${state.author === a ? ' on' : ''}" data-author="${esc(a)}">${esc(a)} <b>${c}</b></button>`).join('');
+    top.map(([a, c]) => `<button class="chip${state.author === a ? ' on' : ''}" data-author="${esc(a)}">${fmtAuthor(a)} <b>${c}</b></button>`).join('');
 }
 function fmtLong(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} ч ${m} мин` : `${m} мин`; }
 function updateStats() {
@@ -1170,7 +1168,7 @@ function renderTod() {
   const box = $('tod'), n = state.tracks.length; if (!n) { box.innerHTML = ''; return; }
   const d = new Date(), day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), t = state.tracks[(day * 7 + d.getFullYear()) % n];
   box.dataset.id = t.id;
-  box.innerHTML = `<div class="cover" style="background:${esc(coverBg(t))}">${PLAY_SVG}</div><div class="info"><small>Трек дня</small><div class="title">${esc(t.title)}</div><div class="author" style="--h:${hue(t.id)}">${esc(t.author)}</div></div>`;
+  box.innerHTML = `<div class="cover" style="background:${esc(coverBg(t))}">${PLAY_SVG}</div><div class="info"><small>Трек дня</small><div class="title">${esc(t.title)}</div><div class="author" style="--h:${hue(t.id)}">${fmtAuthor(t.author)}</div></div>`;
 }
 $('tod').onclick = () => { const i = state.tracks.findIndex(t => t.id === +$('tod').dataset.id); if (i >= 0) playIndex(i); };
 $('toCur').onclick = () => {
@@ -1181,7 +1179,7 @@ $('toCur').onclick = () => {
 
 function syncNp() {
   const t = state.tracks[state.cur];
-  $('npTitle').textContent = t ? t.title : 'Ничего не играет'; $('npAuthor').textContent = t ? t.author : '—';
+  $('npTitle').textContent = t ? t.title : 'Ничего не играет'; $('npAuthor').innerHTML = t ? fmtAuthor(t.author) : '—';
   $('npGenre').textContent = t ? [t.genre, '#' + t.id].filter(Boolean).join(' · ') : '';
   $('npCover').style.background = t ? coverBg(t) : '#3a3a3b'; $('npLyrics').textContent = t ? t.lyrics : '';
 }
